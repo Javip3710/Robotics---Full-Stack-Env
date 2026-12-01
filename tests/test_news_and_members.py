@@ -234,3 +234,12 @@ def test_news_file_attachment(client, tmp_path):
     assert client.get(f"/api/news/{post['id']}/file").status_code == 200
     assert client.delete(f"/api/news/{post['id']}/file", headers=lead).status_code == 200
     assert client.get(f"/api/news/{post['id']}/file").status_code == 404
+
+
+def test_about_page_is_editable_by_mentors_and_captains(client):
+    from tests.conftest import auth
+
+    body = {"title": "About", "body": "<p>We build robots.</p>"}
+    assert client.put("/api/pages/about", json=body, headers=auth(client, "lead")).status_code == 403
+    assert client.put("/api/pages/about", json=body, headers=auth(client, "captain")).status_code == 200
+    assert "We build robots." in client.get("/api/pages/about").get_json()["page"]["body"]
