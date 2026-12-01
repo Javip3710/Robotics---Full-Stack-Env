@@ -83,11 +83,15 @@ class Document(db.Model, TimestampMixin):
     body = db.Column(db.Text, nullable=False, default="")  # plain text / lightweight Markdown
     visibility = db.Column(db.String(20), nullable=False, default="public")  # public/internal
     updated_by_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    file_stored_name = db.Column(db.String(80), nullable=True)  # name on disk
+    file_name = db.Column(db.String(255), nullable=True)  # original name shown to users
 
     def to_dict(self):
         return {
             "id": self.id,
             "slug": self.slug,
+            "file_name": self.file_name,
+            "has_file": bool(self.file_stored_name),
             "title": self.title,
             "category": self.category,
             "body": self.body,

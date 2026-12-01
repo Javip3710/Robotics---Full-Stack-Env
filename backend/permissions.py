@@ -62,3 +62,16 @@ def can_access_inventory(user) -> bool:
 def can_submit_scouting(user) -> bool:
     """REQUIRED rule: approved members only."""
     return user is not None and user.status == "approved"
+
+
+# Hierarchy used ONLY to stop people changing/demoting peers or superiors.
+ROLE_RANK = {"member": 1, "lead": 2, "captain": 3, "mentor": 4}
+
+
+def rank(role) -> int:
+    return ROLE_RANK.get(role, 0)
+
+
+def outranks(actor, target) -> bool:
+    """True only if actor's role is strictly higher than target's role."""
+    return rank(actor.role) > rank(target.role)

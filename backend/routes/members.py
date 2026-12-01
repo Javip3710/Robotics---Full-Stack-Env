@@ -4,7 +4,7 @@ from flask import Blueprint, g, jsonify, request
 
 from backend import db
 from backend.models import InventoryAdjustment, NewsPost, ScoutingSubmission, User
-from backend.permissions import ROLES, STATUSES, can
+from backend.permissions import ROLES, STATUSES, can, outranks, rank
 from backend.security import active_required, permission_required
 
 bp = Blueprint("members", __name__, url_prefix="/api/members")
@@ -84,6 +84,26 @@ def update_role(user_id):
             ),
             403,
         )
+    if not outranks(g.current_user, target):
+        return (
+            jsonify(
+                error={
+                    "code": "forbidden",
+                    "message": "You can only change the role of members ranked below you.",
+                }
+            ),
+            403,
+        )
+    if rank(role) > rank(g.current_user.role):
+        return (
+            jsonify(
+                error={
+                    "code": "forbidden",
+                    "message": "You cannot assign a role higher than your own.",
+                }
+            ),
+            403,
+        )
     target.role = role
     db.session.commit()
     return jsonify(target.to_dict(include_private=True))
@@ -116,6 +136,16 @@ def suspend_member(user_id):
     if target.id == g.current_user.id:
         return (
             jsonify(error={"code": "forbidden", "message": "You cannot suspend your own account."}),
+            403,
+        )
+    if not outranks(g.current_user, target):
+        return (
+            jsonify(
+                error={
+                    "code": "forbidden",
+                    "message": "You can only suspend members ranked below you.",
+                }
+            ),
             403,
         )
     target.status = "suspended"
