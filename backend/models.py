@@ -124,6 +124,33 @@ class SitePage(db.Model, TimestampMixin):
         }
 
 
+class Ticket(db.Model, TimestampMixin):
+    """Help request submitted publicly by another team."""
+
+    __tablename__ = "tickets"
+
+    id = db.Column(db.Integer, primary_key=True)
+    team = db.Column(db.String(120), nullable=False)
+    field = db.Column(db.String(40), nullable=False)
+    description = db.Column(db.String(1000), nullable=False)
+    drive_link = db.Column(db.String(500), nullable=True)
+    contact = db.Column(db.String(200), nullable=False)
+    status = db.Column(db.String(20), nullable=False, default="open")  # open/resolved
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "team": self.team,
+            "field": self.field,
+            "description": self.description,
+            "drive_link": self.drive_link,
+            "contact": self.contact,
+            "status": self.status,
+            "created_at": iso(self.created_at),
+            "updated_at": iso(self.updated_at),
+        }
+
+
 class Event(db.Model, TimestampMixin):
     __tablename__ = "events"
 

@@ -5,6 +5,7 @@ import type {
   Adjustment,
   CurrentUser,
   Doc,
+  Ticket,
   SitePageContent,
   InventoryItem,
   Member,
@@ -65,6 +66,15 @@ export const pagesApi = {
   get: (key: string) => api.get<{ page: SitePageContent }>(`/pages/${key}`),
   update: (key: string, body: { title: string; body: string }) =>
     api.put<{ page: SitePageContent }>(`/pages/${key}`, body),
+};
+
+// --- Tickets ---------------------------------------------------------------------
+
+export const ticketsApi = {
+  submit: (body: Record<string, string>) => api.post<{ ok: true }>("/tickets", body),
+  list: (status = "") =>
+    api.get<{ items: Ticket[]; total: number }>(`/tickets${status ? `?status=${status}` : ""}`),
+  setStatus: (id: number, status: "open" | "resolved") => api.patch<Ticket>(`/tickets/${id}`, { status }),
 };
 
 // --- Documents ----------------------------------------------------------------

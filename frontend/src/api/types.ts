@@ -41,6 +41,17 @@ export interface SitePageContent {
   updated_at: string | null;
 }
 
+export interface Ticket {
+  id: number;
+  team: string;
+  field: string;
+  description: string;
+  drive_link: string | null;
+  contact: string;
+  status: "open" | "resolved";
+  created_at: string;
+}
+
 export interface Doc {
   id: number;
   slug: string;

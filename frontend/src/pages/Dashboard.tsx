@@ -23,6 +23,7 @@ export default function Dashboard() {
   const mySubmissions = useSubmissions({});
 
   const quickLinks = [
+    { to: "/app/tickets", label: "Help tickets", show: can(user, "view_tickets") },
     { to: "/app/events", label: "Manage events", show: can(user, "manage_events") },
     { to: "/app/news/new", label: "Write a news post", show: can(user, "publish_news") },
     { to: "/app/scouting", label: "Submit scouting data", show: user.status === "approved" },
