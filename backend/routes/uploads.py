@@ -20,7 +20,7 @@ MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 def _upload_dir():
     # Flask's instance folder: keeps user files out of the source tree and
     # out of version control (.gitignore excludes instance/).
-    dirpath = os.path.join(current_app.instance_path, "uploads")
+    dirpath = os.path.join(os.environ.get("DATA_DIR") or current_app.instance_path, "uploads")
     os.makedirs(dirpath, exist_ok=True)
     return dirpath
 

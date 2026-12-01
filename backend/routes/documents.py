@@ -20,7 +20,7 @@ MAX_FILE_BYTES = 20 * 1024 * 1024  # 20 MB
 
 
 def _file_dir():
-    d = os.path.join(current_app.instance_path, "document_files")
+    d = os.path.join(os.environ.get("DATA_DIR") or current_app.instance_path, "document_files")
     os.makedirs(d, exist_ok=True)
     return d
 
