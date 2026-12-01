@@ -36,12 +36,10 @@ def create_app():
         )
 
 
-    from backend.routes import auth, documents, events, inventory, members, news, scouting, uploads, TeamOverview, GettingInvolved
+    from backend.routes import auth, documents, events, inventory, members, news, scouting, site_pages, uploads
 
-    for module in (auth, news, documents, events, members, scouting, inventory, uploads, TeamOverview, GettingInvolved):
-        # TeamOverview/GettingInvolved are still empty files; skip until they define `bp`.
-        if hasattr(module, "bp"):
-            app.register_blueprint(module.bp)
+    for module in (auth, news, documents, events, members, scouting, inventory, site_pages, uploads):
+        app.register_blueprint(module.bp)
 
     @app.errorhandler(404)
     def not_found(e):

@@ -1,10 +1,8 @@
 import { Card } from "../components/ui";
 
 const sections = [
-  { title: "Team overview", body: "Placeholder — the team will provide this section's content." },
   { title: "Mission", body: "Placeholder — the team will provide this section's content." },
   { title: "Subteams", body: "Placeholder — the team will provide this section's content." },
-  { title: "Getting involved", body: "Placeholder — the team will provide this section's content." },
   { title: "Contact", body: "Placeholder — the team will provide public contact information." },
 ];
 
@@ -14,7 +12,7 @@ export default function About() {
       <header>
         <h1 className="text-2xl font-bold">example</h1>
         <p className="mt-1 text-slate-600">
-          Who we are, what we do, and how to get involved.
+          Who we are and what we do.
         </p>
       </header>
       <div className="grid gap-6 md:grid-cols-2">
