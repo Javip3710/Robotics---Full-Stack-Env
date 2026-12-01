@@ -6,7 +6,7 @@ import uuid
 
 from flask import Blueprint, current_app, g, jsonify, request, send_from_directory
 
-from backend import db
+from backend import db, storage
 from backend.models import Document
 from backend.security import active_required, load_current_user, permission_required
 
@@ -17,12 +17,6 @@ ALLOWED_FILE_EXTENSIONS = {
     ".txt", ".md", ".png", ".jpg", ".jpeg", ".gif", ".webp",
 }
 MAX_FILE_BYTES = 20 * 1024 * 1024  # 20 MB
-
-
-def _file_dir():
-    d = os.path.join(os.environ.get("DATA_DIR") or current_app.instance_path, "document_files")
-    os.makedirs(d, exist_ok=True)
-    return d
 
 
 def _verr(details, status=422):
@@ -55,17 +49,13 @@ def _read_upload():
 
 def _save_file(data, ext):
     stored = f"{uuid.uuid4().hex}{ext}"
-    with open(os.path.join(_file_dir(), stored), "wb") as out:
-        out.write(data)
+    storage.save("document_files", stored, data)
     return stored
 
 
 def _remove_file(stored):
     if stored:
-        try:
-            os.remove(os.path.join(_file_dir(), stored))
-        except OSError:
-            pass
+        storage.delete("document_files", stored)
 
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -138,8 +128,8 @@ def download_file(slug):
         return jsonify(error={"code": "not_found", "message": "File not found."}), 404
     if doc.visibility == "internal" and not _may_see_internal():
         return jsonify(error={"code": "forbidden", "message": "This document is internal."}), 403
-    return send_from_directory(
-        _file_dir(), doc.file_stored_name, as_attachment=True, download_name=doc.file_name or doc.file_stored_name
+    return storage.send(
+        "document_files", doc.file_stored_name, as_attachment=True, download_name=doc.file_name or doc.file_stored_name
     )
 
 
