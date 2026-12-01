@@ -1,9 +1,8 @@
 /** Team 5089 Robo-Nerds mark. */
 
-export function TeamLogo({ className = "h-8 w-8" }: { className?: string }) {
-  return (
-<h1>Logo</h1>
-  );
+/** Intentionally renders nothing until the official logo asset is supplied. */
+export function TeamLogo(_props: { className?: string }) {
+  return null;
 }
 
 export function TeamWordmark({ dark = false }: { dark?: boolean }) {

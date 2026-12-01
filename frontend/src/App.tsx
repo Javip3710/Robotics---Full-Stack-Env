@@ -8,7 +8,6 @@ import { RequireApproved, RequireAuth, RequirePermission } from "./auth/guards";
 import PublicLayout from "./layouts/PublicLayout";
 import PortalLayout from "./layouts/PortalLayout";
 import Home from "./pages/Home";
-import About from "./pages/About";
 import DocsIndex from "./pages/DocsIndex";
 import DocDetail from "./pages/DocDetail";
 import NewsDetail from "./pages/NewsDetail";
@@ -32,7 +31,7 @@ export default function App() {
           {/* Public website */}
           <Route element={<PublicLayout />}>
             <Route index element={<Home />} />
-            <Route path="about" element={<About />} />
+            <Route path="about" element={<SitePage pageKey="about" heading="About the team" />} />
             <Route path="team-overview" element={<SitePage pageKey="team-overview" heading="Team Overview" />} />
             <Route path="getting-involved" element={<SitePage pageKey="getting-involved" heading="Getting Involved" />} />
             <Route path="submit-ticket" element={<SubmitTicket />} />

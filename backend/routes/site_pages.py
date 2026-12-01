@@ -13,7 +13,7 @@ from backend.security import permission_required
 
 bp = Blueprint("site_pages", __name__, url_prefix="/api/pages")
 
-PAGE_KEYS = ("team-overview", "getting-involved")
+PAGE_KEYS = ("about", "team-overview", "getting-involved")
 
 
 def _unknown():
