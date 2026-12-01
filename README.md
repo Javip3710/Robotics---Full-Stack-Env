@@ -283,7 +283,7 @@ The included `python application.py` command runs Flask on loopback with debug m
 Before public deployment:
 
 - Configure a strong private `SECRET_KEY` and an appropriate database connection.
-- Use a production WSGI server and deployment configuration instead of the debug entry point.
+- Use the provided Dockerfile (gunicorn) and see DEPLOY_CLOUDFLARE.md.
 - Build the frontend and arrange persistent storage for the database and uploaded images.
 - Do not seed a real database or retain public demo credentials in a live installation.
 - Review role permissions and cross-origin settings for your team's needs.

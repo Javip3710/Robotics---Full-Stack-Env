@@ -21,8 +21,13 @@ def serve_frontend(path):
 
         full = os.path.join(_frontend_dist, path)
         if path and os.path.isfile(full):
-            return send_from_directory(_frontend_dist, path)
-        return send_from_directory(_frontend_dist, "index.html")
+            resp = send_from_directory(_frontend_dist, path)
+            if path.startswith("assets/"):  # Vite fingerprints these filenames
+                resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            return resp
+        resp = send_from_directory(_frontend_dist, "index.html")
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
     return (
         "<h1>FRC Team Portal API</h1>"
         "<p>The API is running. Build the frontend (see README) or use /api endpoints.</p>"
@@ -92,5 +97,9 @@ if __name__ == "__main__":
         sys.exit(0)
 
     
-    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)), debug=True)
+    app.run(
+        host="127.0.0.1",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=not app.config["IS_PRODUCTION"],
+    )
     

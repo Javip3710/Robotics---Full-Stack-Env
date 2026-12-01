@@ -15,16 +15,36 @@ def _is_api_request():
     return request.path.startswith("/api/")
 
 
+def request_is_api():
+    return _is_api_request()
+
+
 def create_app():
     app = Flask(__name__, static_folder=None)
 
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "Robotics-FullStackTesting")
+    is_prod = os.environ.get("APP_ENV", "development").lower() == "production"
+    secret = os.environ.get("SECRET_KEY")
+    if not secret:
+        if is_prod:
+            raise RuntimeError("SECRET_KEY must be set when APP_ENV=production.")
+        secret = "Robotics-FullStackTesting"  # development/testing only
+    if is_prod and len(secret) < 32:
+        raise RuntimeError("SECRET_KEY must be at least 32 characters in production.")
+    app.config["SECRET_KEY"] = secret
+    app.config["IS_PRODUCTION"] = is_prod
+    app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
     app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
         "DATABASE_URL", "sqlite:///frc_portal.db"
     )
     app.config["TOKEN_TTL_SECONDS"] = int(
         os.environ.get("TOKEN_TTL_SECONDS", str(60 * 60 * 12))
     )
+
+    # Behind Cloudflare (and a tunnel/proxy) trust one hop of forwarded headers.
+    if os.environ.get("TRUST_PROXY", "1" if is_prod else "0") == "1":
+        from werkzeug.middleware.proxy_fix import ProxyFix
+
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     db.init_app(app)
 
@@ -40,6 +60,24 @@ def create_app():
 
     for module in (auth, news, documents, events, members, scouting, inventory, site_pages, tickets, uploads):
         app.register_blueprint(module.bp)
+
+    @app.get("/api/health")
+    def health():
+        return jsonify(status="ok")
+
+    @app.after_request
+    def security_headers(resp):
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("X-Frame-Options", "DENY")
+        resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        if app.config["IS_PRODUCTION"]:
+            resp.headers.setdefault(
+                "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+            )
+        if request_is_api():
+            resp.headers.setdefault("Cache-Control", "no-store")
+        return resp
 
     @app.errorhandler(404)
     def not_found(e):
