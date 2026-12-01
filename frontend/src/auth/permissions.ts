@@ -12,6 +12,7 @@ export type PermissionAction =
   | "delete_members"
   | "publish_news"
   | "manage_events"
+  | "edit_site_pages"
   | "manage_documents"
   | "view_scouting_results"
   | "manage_scouting_templates"
@@ -24,6 +25,7 @@ const RULES: Record<PermissionAction, readonly Role[]> = {
   delete_members: ["mentor"],
   publish_news: ["mentor", "captain", "lead"],
   manage_events: ["mentor", "captain"],
+  edit_site_pages: ["mentor", "captain"],
   manage_documents: ["mentor", "captain", "lead"],
   view_scouting_results: ["mentor", "captain", "lead", "member"],
   manage_scouting_templates: ["mentor", "captain"],

@@ -33,6 +33,8 @@ RULES = {
     # Content — leads may publish news 
     "publish_news": ("mentor", "captain", "lead"),
     "manage_events": ("mentor", "captain"),
+    # Editable public pages (Team Overview, Getting Involved): mentors and captains only.
+    "edit_site_pages": ("mentor", "captain"),
     "manage_documents": ("mentor", "captain", "lead"),
     # Scouting — viewing results is provisional: any approved member may view
     # results (scouts typically compare notes). CSV export follows the same rule.

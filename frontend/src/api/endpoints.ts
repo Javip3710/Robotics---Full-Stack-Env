@@ -5,6 +5,7 @@ import type {
   Adjustment,
   CurrentUser,
   Doc,
+  SitePageContent,
   InventoryItem,
   Member,
   NewsPost,
@@ -56,6 +57,14 @@ export const newsApi = {
     a.click();
     URL.revokeObjectURL(url);
   },
+};
+
+// --- Editable public pages ------------------------------------------------------
+
+export const pagesApi = {
+  get: (key: string) => api.get<{ page: SitePageContent }>(`/pages/${key}`),
+  update: (key: string, body: { title: string; body: string }) =>
+    api.put<{ page: SitePageContent }>(`/pages/${key}`, body),
 };
 
 // --- Documents ----------------------------------------------------------------

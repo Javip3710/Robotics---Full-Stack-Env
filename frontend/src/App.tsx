@@ -1,3 +1,4 @@
+import SitePage from "./pages/SitePage";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import { AuthProvider } from "./auth/AuthContext";
@@ -30,6 +31,8 @@ export default function App() {
           <Route element={<PublicLayout />}>
             <Route index element={<Home />} />
             <Route path="about" element={<About />} />
+            <Route path="team-overview" element={<SitePage pageKey="team-overview" heading="Team Overview" />} />
+            <Route path="getting-involved" element={<SitePage pageKey="getting-involved" heading="Getting Involved" />} />
             <Route path="docs" element={<DocsIndex />} />
             <Route path="docs/:slug" element={<DocDetail />} />
             <Route path="news/:id" element={<NewsDetail />} />

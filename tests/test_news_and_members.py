@@ -197,6 +197,19 @@ def test_document_file_upload_and_download(client, tmp_path):
     assert client.post("/api/documents", json={"title": "Nothing here"}, headers=lead).status_code == 422
 
 
+def test_site_pages_edit_permissions(client):
+    from tests.conftest import auth
+
+    assert client.get("/api/pages/team-overview").get_json()["page"]["body"] == ""
+    assert client.get("/api/pages/nope").status_code == 404
+    payload = {"title": "Who we are", "body": "<p>Hi</p><script>x()</script>"}
+    assert client.put("/api/pages/team-overview", json=payload).status_code == 401
+    for role in ("lead", "member", "pending"):
+        assert client.put("/api/pages/team-overview", json=payload, headers=auth(client, role)).status_code == 403
+    for role in ("captain", "mentor"):
+        assert client.put("/api/pages/getting-involved", json=payload, headers=auth(client, role)).status_code == 200
+    page = client.get("/api/pages/getting-involved").get_json()["page"]
+    assert page["title"] == "Who we are" and "<script" not in page["body"] and "<p>Hi</p>" in page["body"]
 def test_news_file_attachment(client, tmp_path):
     import io
 

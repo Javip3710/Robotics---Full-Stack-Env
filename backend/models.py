@@ -105,6 +105,25 @@ class Document(db.Model, TimestampMixin):
         }
 
 
+class SitePage(db.Model, TimestampMixin):
+    """Editable public page content (Team Overview, Getting Involved)."""
+
+    __tablename__ = "site_pages"
+
+    key = db.Column(db.String(40), primary_key=True)
+    title = db.Column(db.String(200), nullable=False, default="")
+    body = db.Column(db.Text, nullable=False, default="")  # sanitized HTML
+    updated_by_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+
+    def to_dict(self):
+        return {
+            "key": self.key,
+            "title": self.title,
+            "body": self.body,
+            "updated_at": iso(self.updated_at),
+        }
+
+
 class Event(db.Model, TimestampMixin):
     __tablename__ = "events"
 

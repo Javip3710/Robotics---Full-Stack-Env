@@ -34,6 +34,13 @@ export interface NewsPost {
   updated_at: string;
 }
 
+export interface SitePageContent {
+  key: string;
+  title: string;
+  body: string;
+  updated_at: string | null;
+}
+
 export interface Doc {
   id: number;
   slug: string;

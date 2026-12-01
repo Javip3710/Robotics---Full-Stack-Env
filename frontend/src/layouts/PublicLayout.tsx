@@ -9,6 +9,8 @@ import { cn } from "../components/ui";
 const navItems = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About the team" },
+  { to: "/team-overview", label: "Team Overview" },
+  { to: "/getting-involved", label: "Getting Involved" },
   { to: "/docs", label: "Documentation" },
 ];
 
