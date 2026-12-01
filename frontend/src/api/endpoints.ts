@@ -40,6 +40,22 @@ export const newsApi = {
     api.post<{ post: NewsPost }>("/news", body),
   update: (id: number, body: Record<string, unknown>) =>
     api.patch<{ post: NewsPost }>(`/news/${id}`, body),
+  attachFile: (id: number, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return api.upload<{ post: NewsPost }>(`/news/${id}/file`, form);
+  },
+  removeFile: (id: number) => api.delete<{ post: NewsPost }>(`/news/${id}/file`),
+  downloadFile: async (id: number, filename: string) => {
+    const res = await api.fetch(`/news/${id}/file`);
+    if (!res.ok) throw new Error("Could not download the file.");
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
 };
 
 // --- Documents ----------------------------------------------------------------

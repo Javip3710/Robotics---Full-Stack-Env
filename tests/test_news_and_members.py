@@ -195,3 +195,29 @@ def test_document_file_upload_and_download(client, tmp_path):
     )
     assert bad.status_code == 422
     assert client.post("/api/documents", json={"title": "Nothing here"}, headers=lead).status_code == 422
+
+
+def test_news_file_attachment(client, tmp_path):
+    import io
+
+    from tests.conftest import auth
+
+    client.application.instance_path = str(tmp_path)
+    lead = auth(client, "lead")
+    post = client.post(
+        "/api/news", json={"title": "Hello", "summary": "Sum", "body": "<p>Body text</p>", "published": False}, headers=lead
+    ).get_json()["post"]
+    up = client.post(
+        f"/api/news/{post['id']}/file",
+        data={"file": (io.BytesIO(b"data"), "notes.pdf")},
+        headers=lead,
+        content_type="multipart/form-data",
+    )
+    assert up.status_code == 200 and up.get_json()["post"]["file_name"] == "notes.pdf"
+    assert client.get(f"/api/news/{post['id']}/file").status_code == 403  # draft, anonymous
+    assert client.get(f"/api/news/{post['id']}/file", headers=lead).data == b"data"
+    assert client.post(f"/api/news/{post['id']}/file", headers=auth(client, "member")).status_code == 403
+    client.patch(f"/api/news/{post['id']}", json={"published": True}, headers=lead)
+    assert client.get(f"/api/news/{post['id']}/file").status_code == 200
+    assert client.delete(f"/api/news/{post['id']}/file", headers=lead).status_code == 200
+    assert client.get(f"/api/news/{post['id']}/file").status_code == 404

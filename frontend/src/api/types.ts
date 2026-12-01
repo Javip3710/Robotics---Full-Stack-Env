@@ -20,6 +20,8 @@ export interface Paginated<T> {
 
 export interface NewsPost {
   id: number;
+  has_file?: boolean;
+  file_name?: string | null;
   title: string;
   summary: string;
   body: string;

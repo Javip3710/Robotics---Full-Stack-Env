@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { newsApi } from "../api/endpoints";
 import { useAuth } from "../auth/AuthContext";
 import { can } from "../auth/permissions";
-import { Card, ErrorState, LoadingState, formatDate } from "../components/ui";
+import { Button, Card, ErrorState, LoadingState, formatDate } from "../components/ui";
 
 export default function NewsDetail() {
   const { id } = useParams<{ id: string }>();
@@ -49,6 +49,14 @@ export default function NewsDetail() {
         <p className="mt-2 font-medium text-slate-600">{post.summary}</p>
         {/* Body is sanitized server-side (allowlisted tags/attributes only). */}
         <div className="rich-text mt-4" dangerouslySetInnerHTML={{ __html: post.body }} />
+        {post.has_file && (
+          <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 p-3">
+            <span className="text-sm text-slate-700">{post.file_name}</span>
+            <Button size="sm" onClick={() => newsApi.downloadFile(post.id, post.file_name || "attachment")}>
+              Download
+            </Button>
+          </div>
+        )}
       </Card>
     </article>
   );
