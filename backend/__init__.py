@@ -36,9 +36,9 @@ def create_app():
         )
 
 
-    from backend.routes import auth, documents, events, inventory, members, news, scouting, site_pages, uploads
+    from backend.routes import auth, documents, events, inventory, members, news, scouting, site_pages, tickets, uploads
 
-    for module in (auth, news, documents, events, members, scouting, inventory, site_pages, uploads):
+    for module in (auth, news, documents, events, members, scouting, inventory, site_pages, tickets, uploads):
         app.register_blueprint(module.bp)
 
     @app.errorhandler(404)

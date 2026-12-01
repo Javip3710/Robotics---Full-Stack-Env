@@ -12,6 +12,7 @@ const navItems = [
   { to: "/team-overview", label: "Team Overview" },
   { to: "/getting-involved", label: "Getting Involved" },
   { to: "/docs", label: "Documentation" },
+  { to: "/submit-ticket", label: "Submit a ticket" },
 ];
 
 export default function PublicLayout({ children }: { children?: ReactNode }) {

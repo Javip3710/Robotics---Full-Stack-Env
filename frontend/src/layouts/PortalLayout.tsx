@@ -23,6 +23,12 @@ export default function PortalLayout({ children }: { children?: ReactNode }) {
       icon: <path d="M3 12l9-8 9 8M5 10v10h14V10" />,
     },
     {
+      to: "/app/tickets",
+      label: "Tickets",
+      show: can(user, "view_tickets"),
+      icon: <path d="M3 9a2 2 0 002-2V5h14v2a2 2 0 000 4v2a2 2 0 000 4v2H5v-2a2 2 0 00-2-2z" />,
+    },
+    {
       to: "/app/events",
       label: "Events",
       show: can(user, "manage_events"),

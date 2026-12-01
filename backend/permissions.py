@@ -35,6 +35,8 @@ RULES = {
     "manage_events": ("mentor", "captain"),
     # Editable public pages (Team Overview, Getting Involved): mentors and captains only.
     "edit_site_pages": ("mentor", "captain"),
+    # Support tickets submitted by other teams: mentors and captains only.
+    "view_tickets": ("mentor", "captain"),
     "manage_documents": ("mentor", "captain", "lead"),
     # Scouting — viewing results is provisional: any approved member may view
     # results (scouts typically compare notes). CSV export follows the same rule.
