@@ -7,7 +7,9 @@ publicly (published news is public, so its images must be too).
 import os
 import uuid
 
-from flask import Blueprint, current_app, jsonify, request, send_from_directory
+from flask import Blueprint, jsonify, request
+
+from backend import storage
 
 from backend.security import permission_required
 
@@ -15,14 +17,6 @@ bp = Blueprint("uploads", __name__, url_prefix="/api/uploads")
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
-
-
-def _upload_dir():
-    # Flask's instance folder: keeps user files out of the source tree and
-    # out of version control (.gitignore excludes instance/).
-    dirpath = os.path.join(os.environ.get("DATA_DIR") or current_app.instance_path, "uploads")
-    os.makedirs(dirpath, exist_ok=True)
-    return dirpath
 
 
 @bp.post("")
@@ -52,8 +46,7 @@ def upload_image():
             422,
         )
     stored_name = f"{uuid.uuid4().hex}{ext}"
-    with open(os.path.join(_upload_dir(), stored_name), "wb") as out:
-        out.write(data)
+    storage.save("uploads", stored_name, data)
     return jsonify(url=f"/api/uploads/{stored_name}", filename=stored_name), 201
 
 
@@ -63,4 +56,6 @@ def get_image(stored_name):
     base, ext = os.path.splitext(stored_name)
     if len(base) != 32 or not all(c in "0123456789abcdef" for c in base) or ext.lower() not in ALLOWED_EXTENSIONS:
         return jsonify(error={"code": "not_found", "message": "Image not found."}), 404
-    return send_from_directory(_upload_dir(), stored_name)
+    resp = storage.send("uploads", stored_name)
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp

@@ -15,6 +15,18 @@ def _is_api_request():
     return request.path.startswith("/api/")
 
 
+def _normalize_db_url(url: str) -> str:
+    """Accept the URLs hosted providers hand out and pick the installed driver."""
+    for prefix, target in (
+        ("postgres://", "postgresql+psycopg://"),
+        ("postgresql://", "postgresql+psycopg://"),
+        ("mysql://", "mysql+pymysql://"),
+    ):
+        if url.startswith(prefix):
+            return target + url[len(prefix):]
+    return url
+
+
 def request_is_api():
     return _is_api_request()
 
@@ -33,9 +45,10 @@ def create_app():
     app.config["SECRET_KEY"] = secret
     app.config["IS_PRODUCTION"] = is_prod
     app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-        "DATABASE_URL", "sqlite:///frc_portal.db"
+    app.config["SQLALCHEMY_DATABASE_URI"] = _normalize_db_url(
+        os.environ.get("DATABASE_URL", "sqlite:///frc_portal.db")
     )
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 280}
     app.config["TOKEN_TTL_SECONDS"] = int(
         os.environ.get("TOKEN_TTL_SECONDS", str(60 * 60 * 12))
     )

@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "frc-portal",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-29",
+  "containers": [
+    {
+      "class_name": "PortalContainer",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "../Dockerfile", "build_context": ".." } }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "PORTAL", "class_name": "PortalContainer" }]
+  },
+  "exports": {
+    "PortalContainer": { "type": "durable-object", "storage": "sqlite" }
+  }
+  // Add your domain after the first deploy:
+  // "routes": [{ "pattern": "portal.example.com", "custom_domain": true }]
+}

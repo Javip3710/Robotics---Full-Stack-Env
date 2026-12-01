@@ -4,10 +4,10 @@ import nh3
 
 from flask import Blueprint, g, jsonify, request, send_from_directory
 
-from backend import db
+from backend import db, storage
 from backend.models import NewsPost, utcnow
 from backend.permissions import can
-from backend.routes.documents import _file_dir, _read_upload, _remove_file, _save_file, _verr
+from backend.routes.documents import _read_upload, _remove_file, _save_file, _verr
 from backend.security import load_current_user, permission_required
 
 bp = Blueprint("news", __name__, url_prefix="/api/news")
@@ -179,6 +179,6 @@ def download_file(post_id):
         return jsonify(error={"code": "not_found", "message": "File not found."}), 404
     if not post.published and _may_manage() is None:
         return jsonify(error={"code": "forbidden", "message": "This post is not published."}), 403
-    return send_from_directory(
-        _file_dir(), post.file_stored_name, as_attachment=True, download_name=post.file_name or post.file_stored_name
+    return storage.send(
+        "document_files", post.file_stored_name, as_attachment=True, download_name=post.file_name or post.file_stored_name
     )
