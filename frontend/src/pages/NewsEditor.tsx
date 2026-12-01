@@ -36,6 +36,8 @@ export default function NewsEditor() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [topError, setTopError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [removeFile, setRemoveFile] = useState(false);
 
   // Load the existing post once (drafts stay in local state afterwards).
   useEffect(() => {
@@ -73,6 +75,15 @@ export default function NewsEditor() {
       const post = isEdit
         ? (await update.mutateAsync({ id: Number(id), body: payload })).post
         : (await create.mutateAsync(payload)).post;
+      try {
+        if (file) await newsApi.attachFile(post.id, file);
+        else if (removeFile) await newsApi.removeFile(post.id);
+      } catch (err) {
+        setTopError(
+          `The post was saved, but the file could not be attached: ${err instanceof Error ? err.message : "unknown error"}`,
+        );
+        return;
+      }
       navigate(`/news/${post.id}`);
     } catch (err) {
       if (err instanceof ApiError && err.details) setErrors(err.details);
@@ -129,6 +140,24 @@ export default function NewsEditor() {
             value={body}
             onChange={setBody}
             placeholder="Write the post — select text to style it, or use the image button to upload a picture."
+          />
+        </Field>
+
+        <Field label="Attached file" htmlFor="news-file" error={errors.file} help="Optional. PDF, Office, text or image files, up to 20 MB.">
+          {existing.data?.post.has_file && !removeFile && !file && (
+            <p className="mb-2 text-sm text-slate-700">
+              Current file: {existing.data.post.file_name}{" "}
+              <button type="button" className="text-brand-700 hover:underline" onClick={() => setRemoveFile(true)}>
+                Remove
+              </button>
+            </p>
+          )}
+          {removeFile && <p className="mb-2 text-sm text-slate-500">The file will be removed when you save.</p>}
+          <input
+            id="news-file"
+            type="file"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium"
           />
         </Field>
 

@@ -79,11 +79,13 @@ def _add_missing_columns():
     from sqlalchemy import inspect, text
 
     insp = inspect(db.engine)
-    if "documents" not in insp.get_table_names():
-        return
-    have = {c["name"] for c in insp.get_columns("documents")}
-    with db.engine.begin() as conn:
-        if "file_stored_name" not in have:
-            conn.execute(text("ALTER TABLE documents ADD COLUMN file_stored_name VARCHAR(80)"))
-        if "file_name" not in have:
-            conn.execute(text("ALTER TABLE documents ADD COLUMN file_name VARCHAR(255)"))
+    tables = insp.get_table_names()
+    for table in ("documents", "news_posts"):
+        if table not in tables:
+            continue
+        have = {c["name"] for c in insp.get_columns(table)}
+        with db.engine.begin() as conn:
+            if "file_stored_name" not in have:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN file_stored_name VARCHAR(80)"))
+            if "file_name" not in have:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN file_name VARCHAR(255)"))
