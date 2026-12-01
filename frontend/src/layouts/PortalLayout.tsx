@@ -82,7 +82,8 @@ export default function PortalLayout({ children }: { children?: ReactNode }) {
           <NavLink
             key={to}
             to={to}
-            end={to === "/app"}
+            // Exact match for dashboard and Scouting, whose siblings (Results, Templates) live under /app/scouting/*.
+            end={to === "/app" || to === "/app/scouting"}
             onClick={() => setSidebarOpen(false)}
             className={({ isActive }) =>
               cn(

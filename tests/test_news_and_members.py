@@ -210,3 +210,27 @@ def test_site_pages_edit_permissions(client):
         assert client.put("/api/pages/getting-involved", json=payload, headers=auth(client, role)).status_code == 200
     page = client.get("/api/pages/getting-involved").get_json()["page"]
     assert page["title"] == "Who we are" and "<script" not in page["body"] and "<p>Hi</p>" in page["body"]
+def test_news_file_attachment(client, tmp_path):
+    import io
+
+    from tests.conftest import auth
+
+    client.application.instance_path = str(tmp_path)
+    lead = auth(client, "lead")
+    post = client.post(
+        "/api/news", json={"title": "Hello", "summary": "Sum", "body": "<p>Body text</p>", "published": False}, headers=lead
+    ).get_json()["post"]
+    up = client.post(
+        f"/api/news/{post['id']}/file",
+        data={"file": (io.BytesIO(b"data"), "notes.pdf")},
+        headers=lead,
+        content_type="multipart/form-data",
+    )
+    assert up.status_code == 200 and up.get_json()["post"]["file_name"] == "notes.pdf"
+    assert client.get(f"/api/news/{post['id']}/file").status_code == 403  # draft, anonymous
+    assert client.get(f"/api/news/{post['id']}/file", headers=lead).data == b"data"
+    assert client.post(f"/api/news/{post['id']}/file", headers=auth(client, "member")).status_code == 403
+    client.patch(f"/api/news/{post['id']}", json={"published": True}, headers=lead)
+    assert client.get(f"/api/news/{post['id']}/file").status_code == 200
+    assert client.delete(f"/api/news/{post['id']}/file", headers=lead).status_code == 200
+    assert client.get(f"/api/news/{post['id']}/file").status_code == 404

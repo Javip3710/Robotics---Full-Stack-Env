@@ -54,6 +54,8 @@ class NewsPost(db.Model, TimestampMixin):
     published = db.Column(db.Boolean, nullable=False, default=False)
     published_at = db.Column(db.DateTime(timezone=True), nullable=True)
     featured = db.Column(db.Boolean, nullable=False, default=False)
+    file_stored_name = db.Column(db.String(80), nullable=True)
+    file_name = db.Column(db.String(255), nullable=True)
 
     author = db.relationship("User")
 
@@ -61,6 +63,8 @@ class NewsPost(db.Model, TimestampMixin):
         return {
             "id": self.id,
             "title": self.title,
+            "has_file": bool(self.file_stored_name),
+            "file_name": self.file_name,
             "summary": self.summary,
             "body": self.body,
             "author": self.author.name if self.author else None,
