@@ -27,6 +27,26 @@ def _normalize_db_url(url: str) -> str:
     return url
 
 
+def _prepare_db(url: str):
+    """Return (url, engine options) for the configured database."""
+    url = _normalize_db_url(url)
+    opts = {}
+    if not url.startswith("sqlite"):
+        # Small pool: managed free/dev plans cap connections (Aiven PostgreSQL: 20).
+        opts.update(pool_pre_ping=True, pool_recycle=280, pool_size=5, max_overflow=3)
+    if url.startswith("mysql+pymysql://"):
+        # Aiven gives mysql://...?ssl-mode=REQUIRED, which PyMySQL does not understand.
+        from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+        parts = urlsplit(url)
+        query = dict(parse_qsl(parts.query))
+        mode = (query.pop("ssl-mode", None) or query.pop("ssl_mode", None) or "").upper()
+        if mode and mode != "DISABLED":
+            opts["connect_args"] = {"ssl": {"verify_mode": "none"}}  # encrypted
+        url = urlunsplit(parts._replace(query=urlencode(query)))
+    return url, opts
+
+
 def request_is_api():
     return _is_api_request()
 
@@ -45,10 +65,9 @@ def create_app():
     app.config["SECRET_KEY"] = secret
     app.config["IS_PRODUCTION"] = is_prod
     app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
-    app.config["SQLALCHEMY_DATABASE_URI"] = _normalize_db_url(
-        os.environ.get("DATABASE_URL", "sqlite:///frc_portal.db")
-    )
-    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 280}
+    db_url, engine_opts = _prepare_db(os.environ.get("DATABASE_URL", "sqlite:///frc_portal.db"))
+    app.config["SQLALCHEMY_DATABASE_URI"] = db_url
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = engine_opts
     app.config["TOKEN_TTL_SECONDS"] = int(
         os.environ.get("TOKEN_TTL_SECONDS", str(60 * 60 * 12))
     )

@@ -46,3 +46,9 @@ The `cloudflare/` Worker starts the Flask container (built from the root `Docker
 - Add a WAF rate-limit rule for `/api/auth/login` and `/api/auth/register`.
 - Redeploy after code changes with `npx wrangler deploy`.
 - The older single-server guide is in `DEPLOY_CLOUDFLARE.md`.
+
+## Using Aiven
+- Aiven's free plan is PostgreSQL only; the MySQL free tier is retired and MySQL starts at the $5/month Developer plan. Pick PostgreSQL for $0.
+- Free PostgreSQL powers off when idle and allows 20 connections. The app keeps its pool small. If the site shows errors after a quiet period, restart the service in the Aiven console (or move to Developer, which is always on).
+- In the Aiven console open the service, Overview, and copy the Service URI. Use it as `DATABASE_URL` without changes: PostgreSQL URIs end in `?sslmode=require` and MySQL URIs in `?ssl-mode=REQUIRED`; both are handled and the connection is encrypted.
+- Free plans have one backup for disaster recovery only. Export the data yourself before big changes.
