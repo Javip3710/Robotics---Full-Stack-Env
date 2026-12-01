@@ -41,6 +41,19 @@ export function canAccessInventory(user: CurrentUser | null): boolean {
   return !!user && user.status === "approved" && (user.role === "mentor" || user.role === "captain");
 }
 
+const RANK: Record<Role, number> = { member: 1, lead: 2, captain: 3, mentor: 4 };
+
+/** True if the viewer's role is strictly higher than the target's (UI mirror of backend). */
+export function outranks(user: CurrentUser | null, targetRole: Role): boolean {
+  return !!user && RANK[user.role] > RANK[targetRole];
+}
+
+/** Roles the viewer may assign: not higher than their own. */
+export function assignableRoles(user: CurrentUser | null): Role[] {
+  if (!user) return [];
+  return (Object.keys(RANK) as Role[]).filter((r) => RANK[r] <= RANK[user.role]).sort((a, b) => RANK[b] - RANK[a]);
+}
+
 export function isApproved(user: CurrentUser | null): boolean {
   return !!user && user.status === "approved";
 }

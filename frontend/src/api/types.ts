@@ -38,6 +38,8 @@ export interface Doc {
   title: string;
   category: string;
   body: string;
+  has_file?: boolean;
+  file_name?: string | null;
   visibility: "public" | "internal";
   created_at: string;
   updated_at: string;

@@ -54,6 +54,17 @@ export const docsApi = {
   categories: () => api.get<{ items: string[] }>("/documents/categories"),
   get: (slug: string) => api.get<Doc>(`/documents/${slug}`),
   create: (body: Record<string, unknown>) => api.post<Doc>("/documents", body),
+  createWithFile: (form: FormData) => api.upload<Doc>("/documents", form),
+  downloadFile: async (slug: string, filename: string) => {
+    const res = await api.fetch(`/documents/${slug}/file`);
+    if (!res.ok) throw new Error("Could not download the file.");
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
   update: (slug: string, body: Record<string, unknown>) => api.patch<Doc>(`/documents/${slug}`, body),
 };
 

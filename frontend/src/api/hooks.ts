@@ -75,7 +75,7 @@ export function useDocMutations() {
   const qc = useQueryClient();
   const invalidate = () => qc.invalidateQueries({ queryKey: ["docs"] });
   return {
-    create: useMutation({ mutationFn: docsApi.create, onSuccess: invalidate }),
+    create: useMutation({ mutationFn: docsApi.createWithFile, onSuccess: invalidate }),
     update: useMutation({
       mutationFn: ({ slug, body }: { slug: string; body: Record<string, unknown> }) =>
         docsApi.update(slug, body),

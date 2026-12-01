@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../auth/AuthContext";
-import { can } from "../auth/permissions";
+import { assignableRoles, can, outranks } from "../auth/permissions";
 import { useMemberMutations, useMembers } from "../api/hooks";
 import { ApiError } from "../api/client";
 import {
@@ -122,7 +122,7 @@ export default function Members() {
                     </div>
                   </Td>
                   <Td>
-                    {canAssign && member.id !== user?.id ? (
+                    {canAssign && member.id !== user?.id && outranks(user, member.role) ? (
                       <Select
                         value={member.role}
                         onChange={(e) =>
@@ -132,7 +132,7 @@ export default function Members() {
                         className="!w-32 !py-1 text-sm"
                         disabled={setRole.isPending}
                       >
-                        {ROLES.map((r) => (
+                        {assignableRoles(user).map((r) => (
                           <option key={r} value={r}>
                             {r}
                           </option>
@@ -159,7 +159,7 @@ export default function Members() {
                             Approve
                           </Button>
                         )}
-                        {canApprove && member.status === "approved" && member.id !== user?.id && (
+                        {canApprove && member.status === "approved" && member.id !== user?.id && outranks(user, member.role) && (
                           <Button
                             size="sm"
                             variant="danger"

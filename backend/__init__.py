@@ -39,7 +39,9 @@ def create_app():
     from backend.routes import auth, documents, events, inventory, members, news, scouting, uploads, TeamOverview, GettingInvolved
 
     for module in (auth, news, documents, events, members, scouting, inventory, uploads, TeamOverview, GettingInvolved):
-        app.register_blueprint(module.bp)
+        # TeamOverview/GettingInvolved are still empty files; skip until they define `bp`.
+        if hasattr(module, "bp"):
+            app.register_blueprint(module.bp)
 
     @app.errorhandler(404)
     def not_found(e):
@@ -67,5 +69,21 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+        _add_missing_columns()
 
     return app
+
+
+def _add_missing_columns():
+    """Non-destructive upgrade: add new nullable columns to existing tables."""
+    from sqlalchemy import inspect, text
+
+    insp = inspect(db.engine)
+    if "documents" not in insp.get_table_names():
+        return
+    have = {c["name"] for c in insp.get_columns("documents")}
+    with db.engine.begin() as conn:
+        if "file_stored_name" not in have:
+            conn.execute(text("ALTER TABLE documents ADD COLUMN file_stored_name VARCHAR(80)"))
+        if "file_name" not in have:
+            conn.execute(text("ALTER TABLE documents ADD COLUMN file_name VARCHAR(255)"))

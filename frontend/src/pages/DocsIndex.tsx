@@ -114,6 +114,7 @@ export default function DocsIndex({ internal = false }: { internal?: boolean }) 
               {doc.body.slice(0, 160)}
               {doc.body.length > 160 ? "…" : ""}
             </p>
+            {doc.has_file && <p className="mt-2 text-xs text-slate-500">Attached: {doc.file_name}</p>}
           </Card>
         ))}
       </div>
@@ -135,7 +136,7 @@ function NewDocForm({
   busy,
   error,
 }: {
-  onSubmit: (body: Record<string, unknown>) => Promise<void>;
+  onSubmit: (body: FormData) => Promise<void>;
   busy: boolean;
   error: unknown;
 }) {
@@ -143,15 +144,23 @@ function NewDocForm({
   const [category, setCategory] = useState("General");
   const [visibility, setVisibility] = useState("public");
   const [body, setBody] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setFieldErrors({});
     try {
-      await onSubmit({ title, category, visibility, body });
+      const form = new FormData();
+      form.append("title", title);
+      form.append("category", category);
+      form.append("visibility", visibility);
+      form.append("body", body);
+      if (file) form.append("file", file);
+      await onSubmit(form);
       setTitle("");
       setBody("");
+      setFile(null);
     } catch (err) {
       if (err instanceof ApiError && err.details) setFieldErrors(err.details);
     }
@@ -159,7 +168,7 @@ function NewDocForm({
 
   return (
     <Card>
-      <CardHeader title="New document" description="Write your documentation for it." />
+      <CardHeader title="New document" description="Write a description, upload a file, or both." />
       <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-6">
         {error instanceof Error && (
           <Alert tone="error" title="Could not create document">
@@ -184,8 +193,24 @@ function NewDocForm({
             </Select>
           </Field>
         </div>
-        <Field label="Body" htmlFor="doc-body" required error={fieldErrors.body}>
-          <Textarea id="doc-body" value={body} onChange={(e) => setBody(e.target.value)} rows={8} required />
+        <Field label="Description" htmlFor="doc-body" error={fieldErrors.body}>
+          <Textarea
+            id="doc-body"
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            rows={4}
+            placeholder="Optional if you upload a file"
+          />
+        </Field>
+        <Field label="File" htmlFor="doc-file" error={fieldErrors.file}>
+          <input
+            id="doc-file"
+            type="file"
+            accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt,.md,.png,.jpg,.jpeg,.gif,.webp"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium"
+          />
+          <p className="mt-1 text-xs text-slate-500">PDF, Office, text or image files, up to 20 MB.</p>
         </Field>
         <Button type="submit" disabled={busy}>
           {busy ? "Saving…" : "Create document"}

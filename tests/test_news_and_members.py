@@ -137,3 +137,61 @@ def test_deleted_members_content_survives_unlinked(client):
     post = next(p for p in listing["items"] if p["title"] == "Survivor")
     assert post["author"] is None
     assert post["author_id"] is None
+
+
+# --- Role hierarchy and document files ---------------------------------------
+
+
+def _uid(client, role):
+    from tests.conftest import auth
+
+    return client.get("/api/auth/me", headers=auth(client, role)).get_json()["user"]["id"]
+
+
+def test_same_or_lower_rank_cannot_demote_or_suspend(client):
+    from tests.conftest import auth
+
+    mentor_id, captain_id, lead_id, member_id = (
+        _uid(client, r) for r in ("mentor", "captain", "lead", "member")
+    )
+    cap = auth(client, "captain")
+    # Captain cannot touch a mentor (higher)...
+    assert client.patch(f"/api/members/{mentor_id}", json={"role": "member"}, headers=cap).status_code == 403
+    assert client.post(f"/api/members/{mentor_id}/suspend", headers=cap).status_code == 403
+    # ...and cannot promote someone above own rank.
+    assert client.patch(f"/api/members/{lead_id}", json={"role": "mentor"}, headers=cap).status_code == 403
+    # Captain can manage a lower role.
+    assert client.patch(f"/api/members/{lead_id}", json={"role": "member"}, headers=cap).status_code == 200
+    assert client.post(f"/api/members/{member_id}/suspend", headers=cap).status_code == 200
+    # Mentor can demote a captain.
+    men = auth(client, "mentor")
+    assert client.patch(f"/api/members/{captain_id}", json={"role": "lead"}, headers=men).status_code == 200
+
+
+def test_document_file_upload_and_download(client, tmp_path):
+    import io
+
+    from tests.conftest import auth
+
+    client.application.instance_path = str(tmp_path)
+    lead = auth(client, "lead")
+    resp = client.post(
+        "/api/documents",
+        data={"title": "Build Guide", "visibility": "internal", "file": (io.BytesIO(b"%PDF-1"), "guide.pdf")},
+        headers=lead,
+        content_type="multipart/form-data",
+    )
+    assert resp.status_code == 201, resp.get_json()
+    doc = resp.get_json()
+    assert doc["has_file"] and doc["file_name"] == "guide.pdf"
+    assert client.get(f"/api/documents/{doc['slug']}/file").status_code == 403  # anonymous
+    ok = client.get(f"/api/documents/{doc['slug']}/file", headers=auth(client, "member"))
+    assert ok.status_code == 200 and ok.data == b"%PDF-1"
+    bad = client.post(
+        "/api/documents",
+        data={"title": "Bad", "file": (io.BytesIO(b"x"), "evil.exe")},
+        headers=lead,
+        content_type="multipart/form-data",
+    )
+    assert bad.status_code == 422
+    assert client.post("/api/documents", json={"title": "Nothing here"}, headers=lead).status_code == 422
